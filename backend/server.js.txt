@@ -1,0 +1,46 @@
+
+const express = require("express");
+const cors = require("cors");
+const mongoose = require("mongoose");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Conexão com banco de dados
+mongoose.connect(process.env.MONGO_URL)
+.then(() => console.log("Banco conectado!"))
+.catch(err => console.log("Erro no banco:", err));
+
+// Modelo de cliente
+const Cliente = mongoose.model("Cliente", {
+    nome: String,
+    email: String,
+    senha: String
+});
+
+// Cadastro de cliente
+app.post("/cadastro", async (req, res) => {
+    try {
+        const cliente = new Cliente(req.body);
+        await cliente.save();
+
+        res.status(201).json({
+            mensagem: "Cliente cadastrado!"
+        });
+    } catch (erro) {
+        res.status(500).json({
+            erro: "Erro ao cadastrar cliente"
+        });
+    }
+});
+
+// Rota inicial
+app.get("/", (req, res) => {
+    res.send("FUTBOL STORE - Backend funcionando!");
+});
+
+app.listen(3000, () => {
+    console.log("Servidor rodando na porta 3000");
+});
